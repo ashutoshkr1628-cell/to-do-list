@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Tasks Clone</title>
+  <!-- Google Fonts & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Sidebar for Desktop / Hidden Drawer for Mobile -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span class="logo-text">Google Tasks</span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" id="list-tab-all" data-list-id="all">
+          <span class="material-symbols-outlined">checklist</span>
+          <span>All List</span>
+        </button>
+        <button class="nav-item" id="list-tab-finished" data-list-id="finished">
+          <span class="material-symbols-outlined">task_alt</span>
+          <span>Finished</span>
+        </button>
+        
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section-title">Task Lists</div>
+        <div class="lists-group" id="lists-group">
+          <!-- Dynamic Lists (Default, Personal, Shopping, Wishlist, Work, etc.) go here -->
+        </div>
+        
+        <button class="nav-item edit-lists-btn" id="sidebar-edit-lists-btn">
+          <span class="material-symbols-outlined">edit</span>
+          <span>Edit Lists</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="theme-toggle" id="theme-toggle-btn" title="Toggle Theme">
+          <span class="material-symbols-outlined">dark_mode</span>
+          <span>Dark Mode</span>
+        </div>
+        <div class="settings-toggle" id="settings-btn" title="Settings">
+          <span class="material-symbols-outlined">settings</span>
+          <span>Settings</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top App Bar -->
+      <header class="app-bar">
+        <div class="left-section">
+          <button class="icon-button menu-btn" id="menu-toggle-btn" aria-label="Toggle Menu">
+            <span class="material-symbols-outlined">menu</span>
+          </button>
+          <h1 id="current-list-title">My Tasks</h1>
+        </div>
+        <div class="right-section">
+          <div class="profile-avatar">
+            <span>A</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Task Lists & Empty States -->
+      <div class="tasks-container" id="tasks-container">
+        <!-- Empty State -->
+        <div class="empty-state" id="empty-state">
+          <div class="empty-state-illustration">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="100" cy="100" r="80" fill="var(--color-surface-variant)" opacity="0.4"/>
+              <path d="M75 105 L90 120 L125 80" stroke="var(--color-primary)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none" class="checkmark-draw"/>
+            </svg>
+          </div>
+          <h2>All clear!</h2>
+          <p>Tasks you add will appear here.</p>
+        </div>
+
+        <!-- Active Tasks List -->
+        <div class="task-list-section">
+          <ul class="task-list" id="active-tasks-list">
+            <!-- Active tasks will be inserted dynamically here -->
+          </ul>
+        </div>
+
+        <!-- Completed Tasks Section (Collapsible Accordion) -->
+        <div class="completed-section" id="completed-section" style="display: none;">
+          <button class="completed-header" id="completed-toggle" aria-expanded="false">
+            <span class="material-symbols-outlined arrow-icon">keyboard_arrow_right</span>
+            <span>Completed (<span id="completed-count">0</span>)</span>
+          </button>
+          <ul class="task-list completed-list" id="completed-tasks-list">
+            <!-- Completed tasks will be inserted dynamically here -->
+          </ul>
+        </div>
+      </div>
+
+      <!-- Quick Add Bar at the bottom -->
+      <footer class="quick-add-footer">
+        <div class="quick-add-container" id="quick-add-container">
+          <div class="quick-add-collapsed" id="quick-add-collapsed">
+            <span class="material-symbols-outlined plus-icon">add</span>
+            <span class="placeholder-text">Add a task</span>
+          </div>
+          
+          <form class="quick-add-expanded" id="quick-add-form" style="display: none;">
+            <div class="input-row">
+              <input type="text" id="task-input" placeholder="New task" autocomplete="off" required>
+            </div>
+            <div class="details-row">
+              <textarea id="task-desc-input" placeholder="Add details/notes" rows="1"></textarea>
+            </div>
+            <div class="actions-row">
+              <div class="quick-metadata">
+                <button type="button" class="action-chip" id="quick-date-btn" title="Add due date">
+                  <span class="material-symbols-outlined">event</span>
+                  <span class="chip-text" id="quick-date-text">Set date</span>
+                  <input type="date" id="quick-date-picker" class="hidden-date-picker">
+                </button>
+                <button type="button" class="action-chip" id="quick-star-btn" title="Star task">
+                  <span class="material-symbols-outlined" id="quick-star-icon">star</span>
+                  <span class="chip-text">Star</span>
+                </button>
+              </div>
+              <div class="form-buttons">
+                <button type="button" class="text-button" id="quick-add-cancel">Cancel</button>
+                <button type="submit" class="filled-button" id="quick-add-save" disabled>Save</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Details Sidebar Drawer for Task Editing -->
+    <div class="details-drawer-overlay" id="drawer-overlay"></div>
+    <section class="details-drawer" id="details-drawer">
+      <div class="drawer-header">
+        <button class="icon-button" id="drawer-close" aria-label="Close Details">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+        <div class="drawer-header-actions">
+          <button class="icon-button" id="drawer-star-btn" aria-label="Toggle Star">
+            <span class="material-symbols-outlined">star</span>
+          </button>
+          <button class="icon-button" id="drawer-delete-btn" aria-label="Delete Task">
+            <span class="material-symbols-outlined">delete</span>
+          </button>
+        </div>
+      </div>
+      <div class="drawer-content">
+        <div class="drawer-row task-title-row">
+          <input type="text" id="drawer-title" class="drawer-title-input" placeholder="Task title">
+        </div>
+        <div class="drawer-row">
+          <div class="drawer-icon-cell">
+            <span class="material-symbols-outlined">notes</span>
+          </div>
+          <div class="drawer-input-cell">
+            <textarea id="drawer-description" class="drawer-textarea" placeholder="Add details/notes" rows="4"></textarea>
+          </div>
+        </div>
+        <div class="drawer-row">
+          <div class="drawer-icon-cell">
+            <span class="material-symbols-outlined">event</span>
+          </div>
+          <div class="drawer-input-cell">
+            <div class="date-editor">
+              <input type="date" id="drawer-date" class="drawer-date-input">
+              <button type="button" class="clear-date-btn" id="drawer-clear-date" style="display: none;">
+                <span class="material-symbols-outlined">close</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="drawer-row">
+          <div class="drawer-icon-cell">
+            <span class="material-symbols-outlined">drive_file_move</span>
+          </div>
+          <div class="drawer-input-cell">
+            <select id="drawer-list-select" class="drawer-select">
+              <!-- Dynamically populated options -->
+            </select>
+          </div>
+        </div>
+        <div class="drawer-footer">
+          <button type="button" class="filled-button" id="drawer-save-btn">Done</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Edit Lists Modal -->
+  <div class="modal-overlay" id="list-modal-overlay"></div>
+  <div class="modal" id="list-modal">
+    <div class="modal-header">
+      <h2>Edit Lists</h2>
+      <button class="icon-button" id="list-modal-close" aria-label="Close List Manager">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="modal-content">
+      <ul class="manage-lists-list" id="manage-lists-list">
+        <!-- Render lists dynamically here -->
+      </ul>
+      <form class="add-list-form" id="add-list-form">
+        <input type="text" id="new-list-name-input" placeholder="Create new list" required autocomplete="off">
+        <button type="submit" class="icon-button" title="Add List" id="add-list-submit-btn">
+          <span class="material-symbols-outlined">add</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Load script -->
+  <script src="app.js"></script>
+</body>
+</html>
